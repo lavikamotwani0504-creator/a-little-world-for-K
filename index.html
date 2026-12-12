@@ -1,0 +1,942 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Little World for K ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+
+:root {
+  --ink: #453b43;
+  --pink: #e99ba9;
+  --rose: #c86f83;
+  --cream: #fffaf5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  background: linear-gradient(145deg, #b9e5f5, #e5f2fa 45%, #f8e5ec);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+
+.wrap {
+  max-width: 1000px;
+  margin: auto;
+  padding: 26px 18px 60px;
+}
+
+.top {
+  text-align: center;
+  padding: 25px 0 10px;
+}
+
+.eyebrow {
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #9c6878;
+}
+
+.top h1 {
+  font: 500 clamp(35px, 6vw, 62px) 'Playfair Display', serif;
+  margin: 12px 0 8px;
+}
+
+.top p { color: #806f78; }
+
+.progress {
+  height: 4px;
+  background: #ffffff80;
+  border-radius: 9px;
+  max-width: 380px;
+  margin: 22px auto;
+}
+
+.progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--rose);
+  transition: width .5s;
+}
+
+.intro {
+  max-width: 600px;
+  margin: 22px auto 28px;
+  background: #fffaf0d9;
+  border: 1px solid white;
+  border-radius: 18px;
+  padding: 18px 22px;
+  text-align: center;
+}
+
+.intro strong {
+  font: italic 23px 'Playfair Display', serif;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 17px;
+  max-width: 850px;
+  margin: 25px auto;
+}
+
+.gift {
+  min-height: 180px;
+  border-radius: 20px;
+  background: #fffaf0d9;
+  border: 1px solid white;
+  box-shadow: 0 12px 30px #78677b18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 12px;
+  transition: .25s;
+}
+
+.gift:hover {
+  transform: translateY(-5px) rotate(-1deg);
+}
+
+.gift .emoji { font-size: 44px; }
+
+.gift b {
+  font: 500 19px 'Playfair Display', serif;
+}
+
+.gift small { color: #9b7c88; }
+
+.gift.opened { background: #f8e5eb; }
+
+.hint {
+  text-align: center;
+  color: #947c88;
+  font-size: 12px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #332b35a8;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 5;
+  backdrop-filter: blur(6px);
+}
+
+.modal.show {
+  display: flex;
+  animation: fade .25s;
+}
+
+.paper {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--cream);
+  border-radius: 24px;
+  padding: 28px 25px;
+  position: relative;
+  animation: pop .35s;
+}
+
+.close {
+  position: absolute;
+  right: 17px;
+  top: 14px;
+  background: #f4e4e8;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #8c5265;
+  font-size: 20px;
+}
+
+.paper h2 {
+  font: 500 32px 'Playfair Display', serif;
+}
+
+.sub {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #b27a8a;
+}
+
+.letter {
+  font: 17px/1.8 'Playfair Display', serif;
+  white-space: pre-line;
+  margin: 22px 0;
+}
+
+.note {
+  background: #f8e9ec;
+  padding: 16px;
+  border-radius: 13px;
+  color: #765b66;
+  font-size: 13px;
+}
+
+.pill {
+  padding: 11px 16px;
+  border-radius: 30px;
+  background: #e9a6b4;
+  color: white;
+  font-weight: 600;
+}
+
+.pill.alt {
+  background: #f2e5e9;
+  color: #89596a;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.memory {
+  aspect-ratio: 1;
+  background: #f1e5e4;
+  border: 2px dashed #d6a6b1;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.memory img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+
+.memory input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.memory span {
+  z-index: 1;
+  background: #fffaf0c9;
+  padding: 5px 8px;
+}
+
+.player {
+  background: linear-gradient(135deg, #f6dce4, #e8e2f2);
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  margin: 18px 0;
+}
+
+.disc {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  margin: 0 auto 15px;
+  background: repeating-radial-gradient(circle, #3f3943 0 2px, #29252d 3px 5px);
+  border: 8px solid #d8d1d4;
+  display: grid;
+  place-items: center;
+}
+
+.disc:after {
+  content: "♡";
+  background: #e8a8b5;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+}
+
+.disc.spin {
+  animation: spin 3s linear infinite;
+}
+
+.reason {
+  font: italic 25px 'Playfair Display', serif;
+  text-align: center;
+  padding: 34px 10px;
+  min-height: 130px;
+}
+
+.counter {
+  text-align: center;
+  color: #a77b89;
+  font-size: 12px;
+}
+
+.coupon {
+  border: 2px dashed #d99aa9;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  margin: 12px 0;
+  background: #fff8f4;
+}
+
+.coupon h3 {
+  font: 500 23px 'Playfair Display', serif;
+}
+
+.coupon.used {
+  opacity: .48;
+  filter: grayscale(1);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 38px;
+  color: #947e88;
+  font: italic 16px 'Playfair Display', serif;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop {
+  from { transform: translateY(20px) scale(.95); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Consistent GIF video frames */
+.love-video {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  height: 180px;
+  object-fit: contain;
+  object-position: center;
+  margin: 12px auto;
+  border-radius: 14px;
+  background: #fff7f7;
+}
+
+/* Full portrait photo frame */
+.photo-memory {
+  display: block;
+  width: min(260px, 100%);
+  height: 340px;
+  object-fit: contain;
+  object-position: center;
+  margin: 14px auto;
+  border-radius: 16px;
+  background: #f8e9ec;
+  box-shadow: 0 8px 22px #78677b18;
+}
+
+.video-caption {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #986879;
+  text-align: center;
+  margin: 12px auto 18px;
+}
+
+.date-form input,
+.date-form textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 12px;
+  border: 1px solid #e8c6d0;
+  border-radius: 12px;
+  font: inherit;
+  background: #fff;
+  color: #453b43;
+}
+
+.date-form textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.timeline {
+  border-left: 2px solid #e8b8c5;
+  margin: 22px 0;
+  padding-left: 22px;
+}
+
+.milestone {
+  position: relative;
+  padding: 0 0 22px 10px;
+}
+
+.milestone::before {
+  content: "♡";
+  position: absolute;
+  left: -34px;
+  top: 0;
+  color: #c86f83;
+  background: #f8e5eb;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+}
+
+@media(max-width:520px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .gift { min-height: 155px; }
+  .paper { padding: 25px 17px; }
+  .photo-memory { height: 310px; }
+}
+
+.memory-card {
+  background: #fff8f4;
+  border-radius: 15px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 5px 15px #78677b15;
+}
+
+.memory-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.memory-card p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: #986879;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 4px 6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="wrap">
+
+<header class="top">
+  <div class="eyebrow">a tiny universe • made with love</div>
+  <h1>One year, a million little feelings.</h1>
+  <p>A little something for my favourite person.</p>
+  <div class="progress"><span id="bar"></span></div>
+</header>
+
+<section class="intro">
+  <strong>Hey my Handsome Baby, I made something for you ♡</strong>
+  <p>Six little surprises are waiting. Open them in any order — each one is a piece of my heart.</p>
+</section>
+
+<div class="grid">
+
+<button class="gift" data-gift="letter">
+  <span class="emoji">💌</span>
+  <b>A little letter</b>
+  <small>something from my heart</small>
+</button>
+
+<button class="gift" data-gift="memories">
+  <span class="emoji">📸</span>
+  <b>Our memories</b>
+  <small>little moments, forever</small>
+</button>
+
+<button class="gift" data-gift="song">
+  <span class="emoji">🎧</span>
+  <b>Press play</b>
+  <small>a melody for us</small>
+</button>
+
+<button class="gift" data-gift="reasons">
+  <span class="emoji">🎟️</span>
+  <b>Reasons why</b>
+  <small>there are so many</small>
+</button>
+
+<button class="gift" data-gift="coupons">
+  <span class="emoji">🎀</span>
+  <b>Little promises</b>
+  <small>redeem whenever</small>
+</button>
+
+<button class="gift" data-gift="future">
+  <span class="emoji">💍</span>
+  <b>Our someday</b>
+  <small>a little dream for 2031</small>
+</button>
+
+</div>
+
+<div class="hint">✦ Tap a gift to unwrap it ✦</div>
+
+<div class="footer">
+  to more chapters, more laughter, and more us. ♡
+</div>
+
+</main>
+
+<div class="modal" id="modal">
+<section class="paper">
+  <button class="close" id="close">×</button>
+  <div id="content"></div>
+</section>
+</div>
+
+<audio id="userAudio"></audio>
+
+<script>
+
+const opened = new Set();
+const modal = document.getElementById('modal');
+const content = document.getElementById('content');
+
+function update() {
+  document.getElementById('bar').style.width=(opened.size/6*100)+'%';
+
+  document.querySelectorAll('.gift').forEach(b =>
+    b.classList.toggle('opened', opened.has(b.dataset.gift))
+  );
+}
+
+function show(id) {
+
+  opened.add(id);
+  update();
+
+  modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+
+  if (id === 'letter') {
+    content.innerHTML = `
+      <div class="sub">open when you need a reminder</div>
+      <h2>My favourite person,</h2>
+
+      <div class="letter" contenteditable="true">
+To my sweetest babudi, my favourite human <3
+
+Happy One Year of Us, my love! ❤️
+
+One whole year of being together, and I still get butterflies thinking about you. Sometimes I wonder how one person can become such a big part of my life, but then I look at you and it all makes sense.
+
+I want you to know how much you mean to me. You're not just someone I love; you're someone whose presence makes my life better. You're my happiness, my comfort, my biggest supporter and the person I want to share all my little and big moments with.
+
+I genuinely admire the person you are. The way you work hard, stay focused on your goals and keep pushing yourself makes me so proud of you. I know you have so many dreams, and I hope you never stop believing in yourself. I want to see you achieve everything you've ever wished for, and I hope I get to stand beside you through every step of it. Please never forget how capable and special you are.
+
+Thank you for loving me the way you do, for making me feel special, for being patient with me and for all the little things you do that might seem ordinary to you but mean so much to me. I hope you know that your efforts never go unnoticed. I appreciate you more than I probably express.
+
+I know one year is just the beginning of our story. We still have so many places to visit, memories to make, dreams to fulfil and moments to experience together. I want all of it with you. Even the ordinary days, the silly fights, the random laughs and everything in between.
+
+If there's one thing I want you to be sure of, it's that I am so grateful that it's you. Out of everyone, it's you I want to keep choosing, loving and growing with.
+
+Happy 13th December, my King. Here's to our first year and all the years waiting for us♡
+
+I love you endlessly, Kannak.
+
+Your Lovey Dovey.
+ ♡
+      </div>
+    `;
+  }
+
+  
+  /* MEMORIES */
+  if(id === 'memories') {
+    content.innerHTML = `
+      <div class="sub">our little time capsule</div>
+      <h2>Our Little Movie 🎬</h2>
+
+      <p class="video-caption">
+        A little movie of our favourite memories. ♡
+      </p>
+
+      <video controls playsinline preload="metadata"
+        style="width:100%; border-radius:14px; background:#222;">
+        <source src="./our_memories.mp4" type="video/mp4">
+        Your browser does not support this video.
+      </video>
+
+      <div class="memory-grid">
+
+        <div class="memory-card">
+          <img src="./memory1.jpg" alt="Memory 1">
+          <p>One of my favourite moments with you. ♡</p>
+        </div>
+
+        <div class="memory-card">
+          <img src="./memory2.jpg" alt="Memory 2">
+          <p>A moment I wish I could relive. ♡</p>
+        </div>
+
+        <div class="memory-card">
+          <img src="./memory3.jpg" alt="Memory 3">
+          <p>Just you, me and our little world. ♡</p>
+        </div>
+
+        <div class="memory-card">
+          <img src="./memory4.jpg" alt="Memory 4">
+          <p>One memory, a million feelings. ♡</p>
+        </div>
+
+      </div>
+
+      <p class="note">
+        Every little moment with you deserves its own place in my heart. ♡
+      </p>
+    `;
+  }
+
+  /* OUR SOMEDAY */
+  if(id === 'future') {
+    content.innerHTML = `
+      <div class="sub">a dream i'm keeping close</div>
+      <h2>Our someday. 💍</h2>
+
+      <p class="video-caption">
+        Not a deadline. Just a little future
+        I sometimes imagine with you.
+      </p>
+
+      <img class="love-video"
+        src="our_someday_couple_photo.jpg"
+        alt="Our Someday December 2031">
+
+      <div class="timeline">
+
+        <div class="milestone">
+          <b>2027–2028 · Growing together</b>
+          <p>
+            New places, little wins, new adventures
+            and always cheering each other on.
+          </p>
+        </div>
+
+        <div class="milestone">
+          <b>2029–2030 · Building our world</b>
+          <p>
+            More memories, more dreams,
+            and making a life filled with little things
+            that belong to us.
+          </p>
+        </div>
+
+        <div class="milestone">
+          <b>December 2031 · Our forever chapter</b>
+          <p>
+            A day I sometimes imagine —
+            standing beside you, looking at everything
+            we've built, and beginning a new chapter.
+          </p>
+        </div>
+
+      </div>
+
+      <p class="video-caption">
+        If life lets me, I hope I get to choose you
+        in every chapter that comes after. ♡
+      </p>
+    `;
+  }
+
+  
+  /* SONG */
+  if (id === 'song') {
+    content.innerHTML = `
+      <div class="sub">a little melody, just for us</div>
+      <h2>Our little soundtrack. 🎧</h2>
+
+      <div class="player">
+        <div class="disc" id="disc"></div>
+        <h3>Our Song ♡</h3>
+
+        <button class="pill" id="play">
+          ▶ Play our song
+        </button>
+      </div>
+
+      <p class="video-caption">
+        Every love story deserves its own soundtrack. ♡
+      </p>
+    `;
+  }
+
+  /* REASONS */
+  if (id === 'reasons') {
+    content.innerHTML = `
+      <div class="sub">a ticket to my heart</div>
+      <h2>Little reasons, endless list.</h2>
+
+      <div class="reason" id="reason">
+        Tap below for a reason ♡
+      </div>
+
+      <div class="counter" id="reasonCount">
+        A few of my favourite things about you
+      </div>
+
+      <br>
+
+      <center>
+        <button class="pill" id="nextReason">
+          Another reason ✨
+        </button>
+      </center>
+    `;
+  }
+
+  /* LITTLE PROMISES */
+  if(id === 'coupons') {
+    content.innerHTML = `
+      <div class="sub">valid forever • no expiry</div>
+      <h2>Little promises for you.</h2>
+
+      <div class="coupon">
+        <h3>Unlimited hugs 🤍</h3>
+
+        <img class="love-video"
+          src="./hug_animation_280x180.gif"
+          alt="Unlimited hugs">
+
+        <p class="video-caption">
+          Whenever you need a home, my arms will always be one. ♡
+        </p>
+
+        <button class="pill"
+          onclick="alert('Biggest hug delivered! ♡')">
+          Send me a hug
+        </button>
+      </div>
+
+      <div class="coupon">
+        <h3>Unlimited kisses 💋</h3>
+
+        <img class="love-video"
+          src="./kiss_animation_280x180.gif"
+          alt="Unlimited kisses">
+
+        <p class="video-caption">
+          Mwah! Saving a million more just for you. ♡
+        </p>
+
+        <button class="pill"
+          onclick="alert('Mwahhhh! Kiss delivered! 💋')">
+          Send me kisses
+        </button>
+      </div>
+
+      <div class="coupon">
+        <h3>Your choice date night 🌙</h3>
+
+        <p class="video-caption">
+          You pick the place, I'll bring the butterflies.
+        </p>
+
+        <div class="date-form">
+          <label>Choose a date</label>
+          <input type="date" id="dateChoice">
+
+          <label>Choose a time</label>
+          <input type="time" id="timeChoice">
+
+          <label>Tell me your plan</label>
+          <textarea id="planChoice"
+            placeholder="Where should we go? What should we do?"></textarea>
+
+          <button class="pill" onclick="sendDateChoice()">
+            Send my date idea ♡
+          </button>
+        </div>
+      </div>
+
+      <div class="coupon">
+        <h3>A no-judgement rant pass 🫂</h3>
+
+        <img class="love-video"
+          src="./rant_animation_280x180.gif"
+          alt="Comforting bears">
+
+        <p class="video-caption">
+          You don't have to pretend you're okay.
+          Tell me everything, even the messy parts.
+          I'll listen without judging, without rushing
+          to fix things. You are never too much for me.
+          You don't have to carry everything alone.
+          I'm right here, always. ♡
+        </p>
+      </div>
+
+      <div class="coupon">
+        <h3>A day full of us ☁️</h3>
+
+        <img class="love-video"
+  src="day_full_of_us_animation.gif"
+  alt="Our favourite picture">
+
+        <p class="video-caption">
+          Not just the big moments.
+          I want all the ordinary little days with you, too. ♡
+        </p>
+      </div>
+    `;
+  }
+
+  if (id === 'song') setupSong();
+  if (id === 'reasons') setupReasons();
+}
+
+document.querySelectorAll('.gift').forEach(b => {
+  b.addEventListener('click', () => show(b.dataset.gift));
+});
+
+function close() {
+  modal.classList.remove('show');
+  document.body.style.overflow = '';
+
+  const audio = document.getElementById('userAudio');
+  audio.pause();
+
+  if (window.ctx) window.ctx.suspend();
+}
+
+document.getElementById('close').onclick = close;
+
+modal.addEventListener('click', e => {
+  if (e.target === modal) close();
+});
+
+/* ADD MEMORY PHOTOS */
+window.addPhoto = (e,n) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const url = URL.createObjectURL(file);
+  const el = document.getElementById('m' + n);
+
+  const img = document.createElement('img');
+  img.src = url;
+
+  el.prepend(img);
+  el.querySelector('span').textContent = 'Memory ' + n + ' ♡';
+};
+
+/* REASONS */
+const reasons = [
+  'I love how you make me laugh.',
+  'Your smile makes everything lighter.',
+  'I can be completely myself around you.',
+  'You make little moments feel special.',
+  'I love the way you care.',
+  'Even a simple conversation makes my day.',
+  'You are my favourite notification.',
+  'There is always something new to learn about you.',
+  'You make my world feel softer.',
+  'Because, simply, you are you.'
+];
+
+function setupReasons() {
+  let i = -1;
+
+  document.getElementById('nextReason').onclick = () => {
+    i = (i + 1) % reasons.length;
+
+    document.getElementById('reason').textContent = reasons[i];
+
+    document.getElementById('reasonCount').textContent =
+      `Reason ${i + 1} of ${reasons.length} • and still counting ♡`;
+  };
+}
+
+
+/* SONG PLAYER */
+function setupSong() {
+  const btn = document.getElementById('play');
+  const disc = document.getElementById('disc');
+  const audio = document.getElementById('userAudio');
+
+  audio.src = './our_song.mp3';
+
+  btn.onclick = async () => {
+    if (audio.paused) {
+      try {
+        await audio.play();
+        disc.classList.add('spin');
+        btn.textContent = 'Ⅱ Pause our song';
+      } catch (error) {
+        alert('Please tap play again to start our song ♡');
+      }
+    } else {
+      audio.pause();
+      disc.classList.remove('spin');
+      btn.textContent = '▶ Play our song';
+    }
+  };
+
+  audio.onended = () => {
+    disc.classList.remove('spin');
+    btn.textContent = '▶ Play our song';
+  };
+}
+
+/* DATE NIGHT MESSAGE */
+function sendDateChoice() {
+  const date = document.getElementById('dateChoice').value;
+  const time = document.getElementById('timeChoice').value;
+  const plan = document.getElementById('planChoice').value;
+
+  if (!date || !time || !plan.trim()) {
+    alert('Fill in all the details first ♡');
+    return;
+  }
+
+  const message =
+`Date night request ♡
+Date: ${date}
+Time: ${time}
+Plan: ${plan}`;
+
+  navigator.clipboard.writeText(message)
+    .then(() => {
+      alert('Your date idea is copied! Now send it to me ♡');
+    })
+    .catch(() => {
+      prompt('Copy your date request:', message);
+    });
+}
+
+</script>
+</body>
+</html>
